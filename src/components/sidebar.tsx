@@ -8,6 +8,7 @@ import {
   Award,
   Boxes,
   Briefcase,
+  CalendarClock,
   CalendarDays,
   ChartNoAxesCombined,
   ChevronDown,
@@ -44,6 +45,7 @@ import { cn } from "./ui";
 const ICONS: Record<string, LucideIcon> = {
   LayoutDashboard,
   CalendarDays,
+  CalendarClock,
   GraduationCap,
   Workflow,
   Boxes,

@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { BookCopy, Images, LayoutDashboard, Receipt, TicketPercent, Users } from "lucide-react";
+import { BookCopy, CalendarClock, Images, LayoutDashboard, Receipt, TicketPercent, Users } from "lucide-react";
 import { Container, cn } from "./ui";
 
 type Role = "student" | "trainer" | "admin";
 
 const TABS: { href: string; label: string; icon: typeof Users; roles: Role[]; match: (p: string) => boolean }[] = [
-  { href: "/trainer", label: "Overview", icon: LayoutDashboard, roles: ["trainer", "admin"], match: (p) => p.startsWith("/trainer") },
+  { href: "/trainer", label: "Overview", icon: LayoutDashboard, roles: ["trainer", "admin"], match: (p) => p.startsWith("/trainer") && !p.startsWith("/trainer/sessions") },
+  { href: "/trainer/sessions", label: "Sessions", icon: CalendarClock, roles: ["trainer", "admin"], match: (p) => p.startsWith("/trainer/sessions") },
   {
     href: "/admin/programs",
     label: "Courses",

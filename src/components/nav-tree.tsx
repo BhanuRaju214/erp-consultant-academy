@@ -90,7 +90,13 @@ export function NavTreeList({ nodes, depth, pathname, expanded, forceOpen, onTog
 
         return (
           <li key={n.id}>
-            {hasKids && !n.href ? (
+            {!hasKids && !n.href ? (
+              // An empty group (e.g. a chapter with no lessons yet): a plain label, not a link to nowhere.
+              <span title={n.label} className="flex items-center gap-2 px-2 py-1.5 text-[0.8125rem] text-sidebar-text/60">
+                <span className="truncate">{n.label}</span>
+                {badge}
+              </span>
+            ) : hasKids && !n.href ? (
               <button
                 type="button"
                 onClick={() => onToggle(n.id)}

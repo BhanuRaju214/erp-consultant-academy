@@ -982,3 +982,61 @@ export const aiGenerations = pgTable(
 );
 
 export type AiGeneration = typeof aiGenerations.$inferSelect;
+
+/* ------------------------------------------------------------------ */
+/* Trainer sessions: weekly office hours booked one-to-one             */
+/* ------------------------------------------------------------------ */
+
+export const sessionBookingStatusEnum = pgEnum("session_booking_status", ["booked", "cancelled"]);
+
+/**
+ * A time a trainer is free for a one-to-one session. A trainer posts slots on one
+ * day per week (Monday–Sunday, IST); the rule is enforced in services/sessions.ts.
+ */
+export const sessionSlots = pgTable(
+  "session_slots",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    trainerId: uuid("trainer_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    /** Set when the trainer withdraws a slot that had a booking (unbooked slots are deleted). */
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("session_slots_trainer_start_idx").on(t.trainerId, t.startsAt), index("session_slots_start_idx").on(t.startsAt)],
+);
+
+/**
+ * A trainee's booking of one slot. The partial unique indexes make double booking and
+ * a second booking in the same week impossible, even for simultaneous requests.
+ */
+export const sessionBookings = pgTable(
+  "session_bookings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slotId: uuid("slot_id")
+      .notNull()
+      .references(() => sessionSlots.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Monday (IST) of the slot's week, YYYY-MM-DD: one booking per trainee per week. */
+    weekStart: text("week_start").notNull(),
+    question: text("question").notNull(),
+    status: sessionBookingStatusEnum("status").notNull().default("booked"),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("session_bookings_slot_active_idx").on(t.slotId).where(sql`${t.status} = 'booked'`),
+    uniqueIndex("session_bookings_user_week_active_idx").on(t.userId, t.weekStart).where(sql`${t.status} = 'booked'`),
+    index("session_bookings_user_idx").on(t.userId),
+  ],
+);
+
+export type SessionSlot = typeof sessionSlots.$inferSelect;
+export type SessionBooking = typeof sessionBookings.$inferSelect;

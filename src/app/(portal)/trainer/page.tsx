@@ -51,9 +51,14 @@ export default async function TrainerPage() {
         title="Overview"
         description="Learner progress, submissions to review, open questions and feedback."
         actions={
-          <ButtonLink href="/trainer/evaluations" variant="secondary">
-            Final evaluations
-          </ButtonLink>
+          <>
+            <ButtonLink href="/trainer/sessions" variant="secondary">
+              Trainer sessions
+            </ButtonLink>
+            <ButtonLink href="/trainer/evaluations" variant="secondary">
+              Final evaluations
+            </ButtonLink>
+          </>
         }
       />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

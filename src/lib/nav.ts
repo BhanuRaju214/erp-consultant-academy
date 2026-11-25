@@ -37,6 +37,7 @@ export const COURSE_PATH_PREFIXES = [
   "/assistant",
   "/discussions",
   "/search",
+  "/sessions",
 ];
 
 export function isCoursePath(pathname: string): boolean {
@@ -59,6 +60,7 @@ export const NAV: NavItem[] = [
   { href: "/projects", label: "Real-Time Business Projects", icon: "Briefcase" },
   { href: "/assessments", label: "Assessments & Certifications", icon: "Award" },
   { href: "/evaluation", label: "Final Evaluation", icon: "Video" },
+  { href: "/sessions", label: "Trainer Sessions", icon: "CalendarClock" },
   { href: "/docs", label: "Documentation Library", icon: "Library" },
   { href: "/progress", label: "Progress & Reports", icon: "ChartNoAxesCombined" },
 ];

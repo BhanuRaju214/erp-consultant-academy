@@ -71,6 +71,13 @@
       "when": 1793954022674,
       "tag": "0009_final_evaluation",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795516647065,
+      "tag": "0010_trainer_sessions",
+      "breakpoints": true
     }
   ]
 }

@@ -5,6 +5,7 @@ const PERMISSIONS = {
   "learn": ["student", "trainer", "admin"],
   "trainer:dashboard": ["trainer", "admin"],
   "trainer:review": ["trainer", "admin"],
+  "sessions:host": ["trainer", "admin"],
   "admin:content": ["admin"],
   "media:manage": ["trainer", "admin"],
   "admin:users": ["admin"],
