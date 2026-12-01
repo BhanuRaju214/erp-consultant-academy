@@ -7,7 +7,7 @@ import type { Program } from "@/lib/db/schema";
 import { GST_RATE_PERCENT, formatRupees, gstOn } from "@/lib/gst";
 import { EditPreviewTabs, PreviewNote, type EditView } from "./edit-preview-tabs";
 import { Markdown } from "./markdown";
-import { ProgramCard, priceLabel } from "./program-card";
+import { OffBadge, ProgramCard, WasPrice, priceLabel } from "./program-card";
 import { Callout, Field, LevelBadge, buttonClass, inputClass } from "./ui";
 
 export function EnrollButton({ slug, label = "Enroll now" }: { slug: string; label?: string }) {
@@ -37,6 +37,7 @@ export interface ProgramFormValues {
   enrollmentMode: string;
   position: number;
   pricePaise: number | null;
+  compareAtPricePaise: number | null;
 }
 
 /** Reads the form as it is now (saved or not) into the shape the preview renders. */
@@ -44,6 +45,7 @@ function draftFromForm(form: HTMLFormElement, values: ProgramFormValues): Progra
   const fd = new FormData(form);
   const s = (k: string) => String(fd.get(k) ?? "").trim();
   const price = s("price");
+  const compareAt = s("compareAtPrice");
   return {
     ...(values as unknown as Program),
     id: values.id ?? "preview",
@@ -62,6 +64,7 @@ function draftFromForm(form: HTMLFormElement, values: ProgramFormValues): Progra
     status: s("status") as Program["status"],
     enrollmentMode: s("enrollmentMode") as Program["enrollmentMode"],
     pricePaise: price === "" ? null : Math.round(Number(price) * 100),
+    compareAtPricePaise: compareAt === "" ? null : Math.round(Number(compareAt) * 100),
   };
 }
 
@@ -93,7 +96,10 @@ function ProgramPreview({ program }: { program: Program }) {
                   <Clock className="h-4 w-4" aria-hidden /> {program.durationHours} hours
                 </span>
               ) : null}
-              <span className="font-semibold text-white">{priceLabel(program)}</span>
+              <span className="font-semibold text-white">
+                <WasPrice program={program} className="mr-1.5 text-white/60" />
+                {priceLabel(program)}
+              </span>
             </div>
           </header>
           <div className="grid gap-6 p-6 lg:grid-cols-[1fr_16rem]">
@@ -115,7 +121,11 @@ function ProgramPreview({ program }: { program: Program }) {
             <aside className="h-fit rounded-lg border border-border bg-surface p-5">
               {paid ? (
                 <>
-                  <div className="text-3xl font-extrabold tracking-[-0.02em] text-fg">{formatRupees(program.pricePaise!)}</div>
+                  <div className="text-3xl font-extrabold tracking-[-0.02em] text-fg">
+                    <WasPrice program={program} className="mr-2 text-xl" />
+                    {formatRupees(program.pricePaise!)}
+                    <OffBadge program={program} className="ml-2" />
+                  </div>
                   <p className="mt-0.5 text-xs text-muted">+ {GST_RATE_PERCENT}% GST · one-time payment</p>
                   <p className="mt-3 text-sm text-fg">
                     Learner pays <strong>{formatRupees(program.pricePaise! + gstOn(program.pricePaise!))}</strong>
@@ -224,6 +234,18 @@ export function ProgramForm({ values, images }: { values: ProgramFormValues; ima
             step="0.01"
             defaultValue={values.pricePaise != null ? values.pricePaise / 100 : ""}
             placeholder="e.g. 4999"
+            className={inputClass}
+          />
+        </Field>
+        <Field label="Original price (₹, optional)" htmlFor="p-compare" hint="Shown struck through next to the price, e.g. ₹7,500 → ₹5,000. Learners are charged the price above.">
+          <input
+            id="p-compare"
+            name="compareAtPrice"
+            type="number"
+            min={0}
+            step="0.01"
+            defaultValue={values.compareAtPricePaise != null ? values.compareAtPricePaise / 100 : ""}
+            placeholder="Leave empty for no discount"
             className={inputClass}
           />
         </Field>

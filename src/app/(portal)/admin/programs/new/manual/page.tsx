@@ -22,7 +22,7 @@ export default async function NewManualCoursePage() {
       <Card>
         <ProgramForm
           images={images}
-          values={{ title: "", slug: "", subtitle: "", description: "", level: "beginner", durationHours: null, highlights: [], coverAssetId: null, status: "draft", enrollmentMode: "invite", position: 10, pricePaise: null }}
+          values={{ title: "", slug: "", subtitle: "", description: "", level: "beginner", durationHours: null, highlights: [], coverAssetId: null, status: "draft", enrollmentMode: "invite", position: 10, pricePaise: null, compareAtPricePaise: null }}
         />
       </Card>
     </div>

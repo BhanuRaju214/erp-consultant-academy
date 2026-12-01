@@ -8,6 +8,7 @@ import { FLAGSHIP_PROGRAM, canAccessProgram, getProgramBySlug, getProgramSyllabu
 import { Markdown } from "@/components/markdown";
 import { LibraryThumb } from "@/components/library-thumb";
 import { EnrollButton } from "@/components/program-forms";
+import { OffBadge, SavingsNote, WasPrice } from "@/components/program-card";
 import { BuyCourse } from "@/components/buy-course";
 import { GST_RATE_PERCENT, GST_STATES, formatRupees } from "@/lib/gst";
 import { Callout, Container, cn } from "@/components/ui";
@@ -121,7 +122,12 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
               <span className="rounded bg-[#1a56db] px-1.5 py-0.5 text-[0.6875rem] font-bold text-white">Course</span>
               {hasAccess && <span className="rounded bg-success-soft px-1.5 py-0.5 text-[0.6875rem] font-bold text-success">Enrolled</span>}
               {!hasAccess && program.enrollmentMode === "open" && <span className="rounded bg-success-soft px-1.5 py-0.5 text-[0.6875rem] font-bold text-success">Free</span>}
-              {!hasAccess && forSale && <span className="rounded bg-gold-soft px-1.5 py-0.5 text-[0.6875rem] font-bold text-gold">{formatRupees(program.pricePaise!)}</span>}
+              {!hasAccess && forSale && (
+                <span className="rounded bg-gold-soft px-1.5 py-0.5 text-[0.6875rem] font-bold text-gold">
+                  <WasPrice program={program} className="mr-1" />
+                  {formatRupees(program.pricePaise!)}
+                </span>
+              )}
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
               {startFree}
@@ -180,8 +186,13 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           {forSale && !hasAccess && (
             <section id="buy" className="scroll-mt-24 rounded-lg border border-border bg-surface p-5 shadow-[0_1px_3px_rgb(15_23_42/0.08)]">
-              <div className="text-3xl font-extrabold tracking-[-0.02em] text-fg">{formatRupees(program.pricePaise!)}</div>
+              <div className="text-3xl font-extrabold tracking-[-0.02em] text-fg">
+                <WasPrice program={program} className="mr-2 text-xl" />
+                {formatRupees(program.pricePaise!)}
+                <OffBadge program={program} className="ml-2" />
+              </div>
               <p className="mt-0.5 text-xs text-muted">+ {GST_RATE_PERCENT}% GST · one-time payment</p>
+              <SavingsNote program={program} className="mt-1" />
               <div className="mt-4">
                 <BuyCourse slug={program.slug} title={program.title} pricePaise={program.pricePaise!} defaultName={user.name} states={GST_STATES} />
               </div>

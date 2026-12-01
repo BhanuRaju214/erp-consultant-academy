@@ -7,7 +7,7 @@ import { getDb } from "@/lib/db";
 import { formatMinutes, getLibraryItems } from "@/lib/services/library";
 import { FLAGSHIP_PROGRAM, getProgramBySlug } from "@/lib/services/programs";
 import { LibraryThumb } from "@/components/library-thumb";
-import { priceLabel } from "@/components/program-card";
+import { OffBadge, WasPrice, priceLabel } from "@/components/program-card";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
 import { Container } from "@/components/ui";
@@ -150,7 +150,13 @@ export default async function Home() {
             <div className="flex flex-col justify-center p-6 sm:p-8">
               <div className="flex flex-wrap gap-1.5">
                 <span className="rounded bg-[#1a56db] px-1.5 py-0.5 text-[0.6875rem] font-bold text-white">Course</span>
-                {program && <span className="rounded bg-success-soft px-1.5 py-0.5 text-[0.6875rem] font-bold text-success">{priceLabel(program)}</span>}
+                {program && (
+                  <span className="rounded bg-success-soft px-1.5 py-0.5 text-[0.6875rem] font-bold text-success">
+                    <WasPrice program={program} className="mr-1" />
+                    {priceLabel(program)}
+                  </span>
+                )}
+                {program && <OffBadge program={program} className="rounded px-1.5 text-[0.6875rem]" />}
               </div>
               <h3 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-fg group-hover:text-primary">{title}</h3>
               {program?.subtitle && <p className="mt-2 text-sm text-muted">{program.subtitle}</p>}

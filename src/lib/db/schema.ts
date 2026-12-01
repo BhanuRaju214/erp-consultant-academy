@@ -165,6 +165,8 @@ export const programs = pgTable(
     homePath: text("home_path").notNull(),
     /** Price in paise before GST (18% is added at checkout). Used when enrollmentMode is "paid". */
     pricePaise: integer("price_paise"),
+    /** Optional "was" price in paise, shown struck through next to pricePaise. Display only; checkout charges pricePaise. */
+    compareAtPricePaise: integer("compare_at_price_paise"),
     status: programStatusEnum("status").notNull().default("draft"),
     enrollmentMode: enrollmentModeEnum("enrollment_mode").notNull().default("invite"),
     position: integer("position").notNull().default(0),

@@ -78,6 +78,13 @@
       "when": 1795516647065,
       "tag": "0010_trainer_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796112549807,
+      "tag": "0011_compare_at_price",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Check, Clock, Layers } from "lucide-react";
 import type { ProgramCard } from "@/lib/services/programs";
-import { ProgramCover, priceLabel } from "@/components/program-card";
+import { OffBadge, ProgramCover, WasPrice, priceLabel } from "@/components/program-card";
 import { LevelBadge } from "@/components/ui";
 
 /**
@@ -59,7 +59,11 @@ export function CourseSummary({ data }: { data: ProgramCard }) {
       )}
 
       <div className="mt-4 flex items-center justify-between border-t border-border px-4 py-3">
-        <span className="font-display text-lg font-semibold text-fg">{priceLabel(program)}</span>
+        <span className="font-display text-lg font-semibold text-fg">
+          <WasPrice program={program} className="mr-1.5 text-base" />
+          {priceLabel(program)}
+          <OffBadge program={program} className="ml-2" />
+        </span>
         {/* The catalogue page needs a sign-in; the home page's course section is public. */}
         <Link href="/#course" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
           Course details <ArrowRight className="h-4 w-4" aria-hidden />

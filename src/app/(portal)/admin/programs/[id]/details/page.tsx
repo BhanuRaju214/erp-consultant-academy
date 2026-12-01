@@ -37,6 +37,7 @@ export default async function CourseDetailsPage({ params }: { params: Promise<{ 
           enrollmentMode: program.enrollmentMode,
           position: program.position,
           pricePaise: program.pricePaise,
+          compareAtPricePaise: program.compareAtPricePaise,
         }}
       />
     </Card>

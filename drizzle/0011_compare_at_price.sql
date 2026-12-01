@@ -1,0 +1,1 @@
+ALTER TABLE "programs" ADD COLUMN "compare_at_price_paise" integer;

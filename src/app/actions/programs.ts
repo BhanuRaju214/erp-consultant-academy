@@ -36,6 +36,7 @@ export async function saveProgramAction(_: ProgramFormState, formData: FormData)
   const duration = String(formData.get("durationHours") ?? "").trim();
   const cover = String(formData.get("coverAssetId") ?? "").trim();
   const price = String(formData.get("price") ?? "").trim();
+  const compareAt = String(formData.get("compareAtPrice") ?? "").trim();
   const res = await saveProgram(
     await getDb(),
     {
@@ -50,6 +51,7 @@ export async function saveProgramAction(_: ProgramFormState, formData: FormData)
       status: String(formData.get("status") ?? "draft") as "draft",
       enrollmentMode: String(formData.get("enrollmentMode") ?? "invite") as "invite",
       pricePaise: price === "" ? null : Math.round(Number(price) * 100),
+      compareAtPricePaise: compareAt === "" ? null : Math.round(Number(compareAt) * 100),
       position: Number(formData.get("position") ?? 0),
     },
     id,

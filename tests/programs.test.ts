@@ -19,6 +19,7 @@ import {
   saveProgram,
   selfEnroll,
 } from "@/lib/services/programs";
+import { percentOff } from "@/lib/discount";
 
 let h: DbHandle;
 let early = { id: "", role: "student" as const };
@@ -107,5 +108,22 @@ describe("enrolment", () => {
     expect((await saveProgram(h.db, { title: "X", slug: "ok-slug", level: "beginner", status: "draft", enrollmentMode: "open" })).ok).toBe(false);
     expect((await saveProgram(h.db, { title: "Bad slug", slug: "Bad Slug!", level: "beginner", status: "draft", enrollmentMode: "open" })).ok).toBe(false);
     expect((await saveProgram(h.db, { title: "Duplicate", slug: "sap-basics", level: "beginner", status: "draft", enrollmentMode: "open" })).ok).toBe(false);
+  });
+});
+
+describe("discounted price", () => {
+  const base = { title: "Discount Course", slug: "discount-course", level: "beginner" as const, status: "draft" as const, enrollmentMode: "paid" as const };
+
+  it("stores an original price above the price and rejects one that isn't higher", async () => {
+    const ok = await saveProgram(h.db, { ...base, pricePaise: 500_000, compareAtPricePaise: 750_000 });
+    expect(ok.ok && ok.value.compareAtPricePaise).toBe(750_000);
+    const bad = await saveProgram(h.db, { ...base, slug: "discount-course-2", pricePaise: 500_000, compareAtPricePaise: 500_000 });
+    expect(bad).toMatchObject({ ok: false, error: "The original price must be higher than the price." });
+  });
+
+  it("shows ₹7,500 → ₹5,000 as 33% off, rounded down", () => {
+    expect(percentOff({ enrollmentMode: "paid", pricePaise: 500_000, compareAtPricePaise: 750_000 })).toBe(33);
+    expect(percentOff({ enrollmentMode: "paid", pricePaise: 500_000, compareAtPricePaise: null })).toBeNull();
+    expect(percentOff({ enrollmentMode: "open", pricePaise: 500_000, compareAtPricePaise: 750_000 })).toBeNull();
   });
 });

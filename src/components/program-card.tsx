@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, CircleCheck, Clock, Layers, PlayCircle } from "lu
 import type { ProgramCard as ProgramCardData } from "@/lib/services/programs";
 import { CourseCover } from "./course-cover";
 import { formatRupees } from "@/lib/gst";
+import { percentOff, wasPricePaise, type DiscountablePrice } from "@/lib/discount";
 import { Badge, LevelBadge, ProgressBar, cn } from "./ui";
 
 /** Cover image for a program: the uploaded media asset, or the branded fallback. */
@@ -20,6 +21,32 @@ export function ProgramCover({ slug, coverAssetId, className, size = "card" }: {
 export function priceLabel(program: { enrollmentMode: string; pricePaise: number | null }): string {
   if (program.enrollmentMode === "paid" && program.pricePaise) return `${formatRupees(program.pricePaise)} + GST`;
   return program.enrollmentMode === "open" ? "Free" : "By invitation";
+}
+
+/** Struck-through original price, rendered just before the real one; nothing when there's no discount. */
+export function WasPrice({ program, className }: { program: DiscountablePrice; className?: string }) {
+  const was = wasPricePaise(program);
+  if (!was) return null;
+  return (
+    <s className={cn("font-normal text-muted", className)}>
+      <span className="sr-only">Was </span>
+      {formatRupees(was)}
+    </s>
+  );
+}
+
+/** "33% off" pill shown next to a discounted price. */
+export function OffBadge({ program, className }: { program: DiscountablePrice; className?: string }) {
+  const pct = percentOff(program);
+  if (!pct) return null;
+  return <span className={cn("inline-flex items-center rounded-full bg-success-soft px-2 py-0.5 align-middle font-sans text-xs font-bold text-success", className)}>{pct}% off</span>;
+}
+
+/** "You save ₹2,500" line under a discounted price. */
+export function SavingsNote({ program, className }: { program: DiscountablePrice; className?: string }) {
+  const was = wasPricePaise(program);
+  if (!was) return null;
+  return <p className={cn("text-sm font-semibold text-success", className)}>You save {formatRupees(was - program.pricePaise!)}</p>;
 }
 
 /**
@@ -98,7 +125,11 @@ export function ProgramCard({ data, mode }: { data: ProgramCardData; mode: "cata
             </>
           ) : (
             <div className="flex items-center justify-between border-t border-border pt-4">
-              <span className="font-display text-xl font-semibold text-fg">{enrolled ? "Enrolled" : priceLabel(program)}</span>
+              <span className="font-display text-xl font-semibold text-fg">
+                {!enrolled && <WasPrice program={program} className="mr-1.5 text-base" />}
+                {enrolled ? "Enrolled" : priceLabel(program)}
+                {!enrolled && <OffBadge program={program} className="ml-2" />}
+              </span>
               <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
                 View course <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden />
               </span>

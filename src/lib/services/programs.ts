@@ -319,6 +319,8 @@ export const programInputSchema = z.object({
   enrollmentMode: z.enum(["open", "invite", "paid"]),
   /** Price in paise before GST (18% is added at checkout); required for paid courses. */
   pricePaise: z.coerce.number().int().min(0).max(100_000_000).nullable().default(null),
+  /** Optional original price, shown struck through; must be higher than the price. */
+  compareAtPricePaise: z.coerce.number().int().min(0).max(100_000_000).nullable().default(null),
   position: z.coerce.number().int().min(0).max(10_000).default(0),
 });
 
@@ -328,6 +330,8 @@ export async function saveProgram(db: Db, input: ProgramInput, id?: string): Pro
   const parsed = programInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid course details." };
   if (parsed.data.enrollmentMode === "paid" && !parsed.data.pricePaise) return { ok: false, error: "Set a price for a paid course." };
+  if (parsed.data.compareAtPricePaise != null && parsed.data.compareAtPricePaise <= (parsed.data.pricePaise ?? 0))
+    return { ok: false, error: "The original price must be higher than the price." };
   const clash = await getProgramBySlug(db, parsed.data.slug);
   if (clash && clash.id !== id) return { ok: false, error: "Another course already uses that URL name." };
   // Courses built in the course builder are learnt in the /programs player; the flagship keeps /learn.
