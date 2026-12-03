@@ -1042,3 +1042,26 @@ export const sessionBookings = pgTable(
 
 export type SessionSlot = typeof sessionSlots.$inferSelect;
 export type SessionBooking = typeof sessionBookings.$inferSelect;
+
+/**
+ * One page view by a visitor, for the admin Visitors report. visitorId is a random id the
+ * browser keeps in localStorage (no cookie, no IP stored). Views are recorded while signed
+ * out; on a visitor's first signed-in page, their earlier views get the account's userId,
+ * which is how sign-ups are traced back to where the visitor came from.
+ */
+export const pageViews = pgTable(
+  "page_views",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    visitorId: text("visitor_id").notNull(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    path: text("path").notNull(),
+    /** Where the visit came from ("Instagram ad", "Google", "Direct", …); set on the first view of a visit only. */
+    source: text("source"),
+    utmCampaign: text("utm_campaign"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("page_views_created_idx").on(t.createdAt), index("page_views_visitor_idx").on(t.visitorId)],
+);
+
+export type PageView = typeof pageViews.$inferSelect;

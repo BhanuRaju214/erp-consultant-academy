@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { BookCopy, CalendarClock, Images, LayoutDashboard, Receipt, TicketPercent, Users } from "lucide-react";
+import { BarChart3, BookCopy, CalendarClock, Images, LayoutDashboard, Receipt, TicketPercent, Users } from "lucide-react";
 import { Container, cn } from "./ui";
 
 type Role = "student" | "trainer" | "admin";
@@ -19,6 +19,7 @@ const TABS: { href: string; label: string; icon: typeof Users; roles: Role[]; ma
     // A course's modules, lessons, quizzes and AI writing all live inside the course.
     match: (p) => ["/admin/programs", "/admin/modules", "/admin/courses", "/admin/lessons", "/admin/ai"].some((x) => p.startsWith(x)),
   },
+  { href: "/admin/visitors", label: "Visitors", icon: BarChart3, roles: ["admin"], match: (p) => p.startsWith("/admin/visitors") },
   { href: "/admin/orders", label: "Orders", icon: Receipt, roles: ["admin"], match: (p) => p.startsWith("/admin/orders") },
   { href: "/admin/coupons", label: "Coupons", icon: TicketPercent, roles: ["admin"], match: (p) => p.startsWith("/admin/coupons") },
   { href: "/admin/media", label: "Media", icon: Images, roles: ["trainer", "admin"], match: (p) => p.startsWith("/admin/media") },

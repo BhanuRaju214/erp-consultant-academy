@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { BRAND } from "@/lib/brand";
+import { PageViewTracker } from "@/components/page-view-tracker";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {/* Browser extensions (Grammarly, ColorZilla, …) add attributes to <body> before React hydrates. */}
       <body className="min-h-screen" suppressHydrationWarning>
         {children}
+        <PageViewTracker />
       </body>
     </html>
   );

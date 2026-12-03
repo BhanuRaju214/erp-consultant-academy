@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // /media and /api/webhooks check access themselves (public assets; signed Mux webhooks).
 // /verify is public so employers can check certificates; /unsubscribe is opened from emails.
-const PUBLIC_PATHS = ["/login", "/register", "/forgot-password", "/reset-password", "/api/auth", "/media", "/api/webhooks", "/verify", "/unsubscribe"];
+// /api/track receives page views from signed-out visitors (it checks for a session itself).
+const PUBLIC_PATHS = ["/login", "/register", "/forgot-password", "/reset-password", "/api/auth", "/media", "/api/webhooks", "/verify", "/unsubscribe", "/api/track"];
 
 /**
  * Cheap edge check: requests without a session cookie are sent to /login.
