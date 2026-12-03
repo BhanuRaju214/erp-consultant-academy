@@ -70,7 +70,7 @@ export interface OAuthIdentity {
 export async function signInWithOAuth(
   db: Db,
   identity: OAuthIdentity,
-  opts: { allowRegistration: boolean },
+  opts: { allowRegistration: boolean; onCreated?: (user: User) => void },
 ): Promise<ServiceResult<User>> {
   const linked = await db
     .select({ user: users })
@@ -89,6 +89,7 @@ export async function signInWithOAuth(
     if (!opts.allowRegistration) return { ok: false, error: OAUTH_ERRORS.registration_closed };
     const email = identity.email.trim().toLowerCase();
     [user] = await db.insert(users).values({ name: identity.name.slice(0, 80), email, passwordHash: null, role: "student" }).returning();
+    opts.onCreated?.(user);
   }
   await db
     .insert(oauthAccounts)

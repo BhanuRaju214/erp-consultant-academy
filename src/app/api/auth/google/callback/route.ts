@@ -1,11 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
 import { createSession } from "@/lib/auth/session";
 import { appUrl, safeNext, setSessionCookie } from "@/lib/auth/cookie";
 import { GOOGLE_STATE_COOKIE, finishGoogleAuth, googleEnabled } from "@/lib/auth/google";
 import { OAUTH_ERRORS, signInWithOAuth } from "@/lib/services/users";
+import { notifySignup } from "@/lib/services/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +43,11 @@ export async function GET(req: NextRequest) {
     const res = await signInWithOAuth(
       db,
       { provider: "google", providerAccountId: profile.sub, email: profile.email, emailVerified: profile.emailVerified, name: profile.name },
-      { allowRegistration: process.env.ALLOW_SELF_REGISTRATION !== "false" },
+      {
+        allowRegistration: process.env.ALLOW_SELF_REGISTRATION !== "false",
+        // A first Google sign-in creates the account: welcome email and team alert after the redirect.
+        onCreated: (user) => after(() => notifySignup(db, user, "google", base)),
+      },
     );
     if (!res.ok) {
       const code = Object.entries(OAUTH_ERRORS).find(([, msg]) => msg === res.error)?.[0] ?? "google_failed";

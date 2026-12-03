@@ -1,10 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { eq } from "drizzle-orm";
+import { appUrl } from "@/lib/auth/cookie";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { orders, programs } from "@/lib/db/schema";
 import { fetchRazorpayPayment, verifyPaymentSignature } from "@/lib/razorpay";
+import { notifyPurchase } from "@/lib/services/notifications";
 import { confirmRazorpayPayment } from "@/lib/services/payments";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +36,10 @@ export async function POST(req: Request) {
   const method = await fetchRazorpayPayment(razorpay_payment_id)
     .then((p) => p.method)
     .catch(() => undefined);
-  const res = await confirmRazorpayPayment(db, { razorpayOrderId: razorpay_order_id, razorpayPaymentId: razorpay_payment_id, paymentMethod: method });
+  const base = await appUrl();
+  const res = await confirmRazorpayPayment(db, { razorpayOrderId: razorpay_order_id, razorpayPaymentId: razorpay_payment_id, paymentMethod: method }, (paid) =>
+    after(() => notifyPurchase(db, paid, base)),
+  );
   if (!res.ok) return NextResponse.json({ error: res.error }, { status: 400 });
 
   const program = await db.query.programs.findFirst({ where: eq(programs.id, res.value.programId) });

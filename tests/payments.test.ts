@@ -122,11 +122,15 @@ describe("checkout", () => {
     if (!res.ok || res.value.kind !== "razorpay") throw new Error("expected razorpay checkout");
     expect(res.value.amountPaise).toBe(471906); // ₹3,999.20 after coupon + 18% GST
 
+    const paidCalls: string[] = [];
+    const onPaid = (o: { id: string }) => paidCalls.push(o.id);
     const [a, b] = await Promise.all([
-      confirmRazorpayPayment(h.db, { razorpayOrderId: res.value.razorpayOrderId, razorpayPaymentId: "pay_1", paymentMethod: "upi" }),
-      confirmRazorpayPayment(h.db, { razorpayOrderId: res.value.razorpayOrderId, razorpayPaymentId: "pay_1", paymentMethod: "upi" }),
+      confirmRazorpayPayment(h.db, { razorpayOrderId: res.value.razorpayOrderId, razorpayPaymentId: "pay_1", paymentMethod: "upi" }, onPaid),
+      confirmRazorpayPayment(h.db, { razorpayOrderId: res.value.razorpayOrderId, razorpayPaymentId: "pay_1", paymentMethod: "upi" }, onPaid),
     ]);
     expect(a.ok && b.ok).toBe(true);
+    // Purchase emails hang off onPaid: exactly once, even when callback and webhook both confirm.
+    expect(paidCalls).toEqual([res.value.orderId]);
     const [order] = await h.db.select().from(orders).where(eq(orders.id, res.value.orderId));
     expect(order).toMatchObject({ status: "paid", razorpayPaymentId: "pay_1", amountPaise: 471906, cgstPaise: 35993, sgstPaise: 35993, igstPaise: 0, taxablePaise: 399920 });
     expect(order.invoiceNumber).toMatch(/^TST\/\d{2}-\d{2}\/00001$/);

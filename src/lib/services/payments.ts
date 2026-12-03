@@ -177,10 +177,13 @@ async function markPaid(db: Db, orderId: string, details: { razorpayPaymentId?: 
 export async function confirmRazorpayPayment(
   db: Db,
   input: { razorpayOrderId: string; razorpayPaymentId: string; paymentMethod?: string },
+  /** Runs once per order, only for the call that actually marked it paid (e.g. to send emails). */
+  onPaid?: (order: Order) => void,
 ): Promise<ServiceResult<Order>> {
   const order = await db.query.orders.findFirst({ where: eq(orders.razorpayOrderId, input.razorpayOrderId) });
   if (!order) return { ok: false, error: "Unknown order." };
   const updated = await markPaid(db, order.id, { razorpayPaymentId: input.razorpayPaymentId, paymentMethod: input.paymentMethod });
+  if (updated) onPaid?.(updated);
   const current = updated ?? (await db.query.orders.findFirst({ where: eq(orders.id, order.id) }))!;
   return current.status === "paid" || current.status === "refunded" ? { ok: true, value: current } : { ok: false, error: "Payment could not be confirmed." };
 }
@@ -221,13 +224,14 @@ export async function refundOrder(db: Db, gateway: PaymentGateway | null, orderI
 export async function applyRazorpayWebhook(
   db: Db,
   event: { event: string; payload?: { payment?: { entity?: { id?: string; order_id?: string; method?: string; error_description?: string } }; refund?: { entity?: { id?: string; payment_id?: string } } } },
+  onPaid?: (order: Order) => void,
 ): Promise<string> {
   const payment = event.payload?.payment?.entity;
   switch (event.event) {
     case "payment.captured":
     case "order.paid":
       if (!payment?.id || !payment.order_id) return "ignored: no payment";
-      return (await confirmRazorpayPayment(db, { razorpayOrderId: payment.order_id, razorpayPaymentId: payment.id, paymentMethod: payment.method })).ok ? "paid" : "unknown order";
+      return (await confirmRazorpayPayment(db, { razorpayOrderId: payment.order_id, razorpayPaymentId: payment.id, paymentMethod: payment.method }, onPaid)).ok ? "paid" : "unknown order";
     case "payment.failed":
       if (payment?.order_id) await markRazorpayOrderFailed(db, payment.order_id, payment.error_description ?? "Payment failed.");
       return "failed";

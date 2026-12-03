@@ -2,6 +2,8 @@ import "server-only";
 
 export interface EmailMessage {
   to: string;
+  /** Copied recipients, e.g. the team on registration alerts. */
+  cc?: string[];
   subject: string;
   text: string;
   html?: string;
@@ -23,7 +25,7 @@ export async function sendEmail(msg: EmailMessage): Promise<EmailResult> {
       console.error(`[email] RESEND_API_KEY is not set; could not send "${msg.subject}".`);
       return { ok: false, error: "Email is not configured." };
     }
-    console.info(`\n[email] To: ${msg.to}\n[email] Subject: ${msg.subject}\n${msg.text}\n`);
+    console.info(`\n[email] To: ${msg.to}${msg.cc?.length ? `\n[email] Cc: ${msg.cc.join(", ")}` : ""}\n[email] Subject: ${msg.subject}\n${msg.text}\n`);
     return { ok: true };
   }
   const res = await fetch("https://api.resend.com/emails", {
@@ -32,6 +34,7 @@ export async function sendEmail(msg: EmailMessage): Promise<EmailResult> {
     body: JSON.stringify({
       from: process.env.EMAIL_FROM ?? "nexusEPM Academy <no-reply@example.com>",
       to: [msg.to],
+      ...(msg.cc?.length ? { cc: msg.cc } : {}),
       subject: msg.subject,
       text: msg.text,
       html: msg.html,

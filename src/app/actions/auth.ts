@@ -2,11 +2,13 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getDb } from "@/lib/db";
 import { SESSION_COOKIE, createSession, deleteSession } from "@/lib/auth/session";
 import { appUrl, safeNext, setSessionCookie } from "@/lib/auth/cookie";
 import { authenticate, registerUser } from "@/lib/services/users";
 import { requestPasswordReset, resetPassword } from "@/lib/services/password-reset";
+import { notifySignup } from "@/lib/services/notifications";
 import { rateLimit } from "@/lib/rate-limit";
 import { headers } from "next/headers";
 
@@ -46,6 +48,9 @@ export async function registerAction(_: FormState, formData: FormData): Promise<
   if (!res.ok) return { error: res.error };
   const { token } = await createSession(db, res.value.id);
   await setSessionCookie(token);
+  const base = await appUrl();
+  // Welcome email and team alert go out after the redirect, so sign-up never waits on email.
+  after(() => notifySignup(db, res.value, "email", base));
   redirect("/dashboard?welcome=1");
 }
 

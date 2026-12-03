@@ -58,16 +58,20 @@ describe("Google sign-in", () => {
   const google = { provider: "google", providerAccountId: "g-123", email: "Priya@Example.test", emailVerified: true, name: "Priya Shah" };
 
   it("creates a password-less student on first sign-in and reuses it after", async () => {
-    const a = await signInWithOAuth(h.db, google, { allowRegistration: true });
+    const created: string[] = [];
+    const a = await signInWithOAuth(h.db, google, { allowRegistration: true, onCreated: (u) => created.push(u.email) });
     if (!a.ok) throw new Error(a.error);
+    expect(created).toEqual(["priya@example.test"]);
     expect(a.value.role).toBe("student");
     expect(a.value.passwordHash).toBeNull();
     expect(a.value.email).toBe("priya@example.test");
     // No password means password login always fails.
     expect((await authenticate(h.db, "priya@example.test", "")).ok).toBe(false);
 
-    const b = await signInWithOAuth(h.db, google, { allowRegistration: false });
+    const b = await signInWithOAuth(h.db, google, { allowRegistration: false, onCreated: (u) => created.push(u.email) });
     expect(b.ok && b.value.id).toBe(a.value.id);
+    // Signing in again is not a new sign-up: no second welcome email.
+    expect(created).toHaveLength(1);
   });
 
   it("links to an existing email account only when Google verified the email", async () => {
